@@ -1,49 +1,99 @@
-# 声幕
+# 声幕 · 语音转字幕
 
-用 Telegram TinyASR 在浏览器内转写音视频。Mac 上双击「启动声幕.command」即可打开网站。脚本会复用已启动的网站，或在 Docker Desktop 已运行时通过 Compose 启动，Docker 不可用时回退到本地 Python。
+把音频或视频拖进浏览器，声幕会用 [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) 生成带时间轴的字幕。你可以逐句回放、修改文字和时间，再导出 **SRT、VTT 或 TXT**。
 
-## Docker 启动
+**音视频留在本机。** 识别在浏览器中完成，无需 API 密钥。打开网页时不下载模型，首次转写时才由浏览器直连模型仓库。自托管服务器只提供网页、推理引擎和示例音频。
 
-在本目录运行以下命令，首次构建需要获取 Nginx 基础镜像。
+![声幕首页，可以拖入文件、录音或试用示例音频](docs/images/home.png)
+
+## 快速启动
+
+安装 Git 和支持 Compose 的 Docker，运行以下命令。如果已经下载了源码，直接在项目根目录执行最后一行即可。
 
 ```sh
+git clone https://github.com/gwozai/shengmu.git
+cd shengmu
 docker compose up -d --build --wait
 ```
 
-打开 http://127.0.0.1:8765/ 。容器只监听本机映射端口，使用 Nginx 提供网页、示例音频和 WebAssembly 推理引擎。Docker 镜像不含模型，Nginx 不代理模型下载。无需在宿主机安装 Python、Node.js 或 GPU 驱动。
+打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)，点击 **试用示例音频**。首次使用需要联网下载约 39 MB 的中文识别和语音检测模型。识别完成后，点击 **导出字幕 → SRT** 就能得到第一份字幕文件。
 
-- 查看状态用 `docker compose ps`，查看日志用 `docker compose logs -f`。
-- 停止并移除容器用 `docker compose down`。已构建的镜像和浏览器历史记录会保留。
-- 再次启动用 `docker compose up -d --wait`。修改 web 目录或 Nginx 配置后，加上 `--build` 重新构建。
-- 默认端口若被 Python 版占用，可先在其终端按 Control+C，或用 `SHENGMU_PORT=8766 docker compose up -d --wait` 改端口。不同端口的浏览器历史记录彼此独立。
+<details>
+<summary>macOS 双击启动或使用 Python</summary>
 
-## Python 启动
+**macOS** 可以双击 [启动声幕.command](启动声幕.command)。脚本会先检查网站是否已经运行，再尝试使用 Docker Compose。Docker 不可用时，脚本会使用本机的 Python 3。
 
-无需 Docker 时，也可以在本目录运行以下命令。
+**使用 Python 3** 时，在项目根目录运行以下命令。已激活 Conda 环境时也可以将 `python3` 换成 `python`。
 
 ```sh
-/opt/anaconda3/bin/python -m http.server 8765 --bind 127.0.0.1 --directory web
+python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 ```
 
-Python 仅提供静态文件。请使用本地网址打开，直接双击 HTML 无法加载模块。部署到其他服务器时仅发布 web 目录并启用 HTTPS，以支持模型校验、浏览器缓存和录音。确保 .mjs 和 .js 使用 JavaScript MIME 类型。
+用同一网址访问，保留终端窗口，按 `Ctrl+C` 停止服务。直接双击 `index.html` 无法正常加载识别引擎。
 
-## 使用
+</details>
 
-1. 选择录音所用语言。支持普通话（简体或繁体输出）、粤语、英语、俄语、乌克兰语。示例始终使用普通话简体识别。
-2. 选择文件、拖入文件或录音。录音时请授权麦克风。识别完成后可下载录音，离开编辑器会释放媒体文件。
-3. 点击字幕左侧的播放键从该句开始播放。可以编辑文字、时间、增删字幕。输入时间如 00:01:23.450。视频会显示同步字幕。
-4. 导出 UTF-8 编码的 SRT、VTT 或 TXT。空行不导出。历史记录仅保留此浏览器、此网址下最近 20 个项目的名称、时间、语言、时长与字幕。请及时导出重要内容。
+## 从录音到字幕
 
-浏览器需要支持 WebAssembly SIMD、Web Audio、DecompressionStream。建议使用新版 Chrome。容器内音轨的编码决定能否读取。网页解码时需要将整个文件及音轨载入内存，大视频建议先提取音轨或分段。语音嘈杂、多人重叠或长时间无停顿时请人工核对文字与时间。
+1. **选择语言。** 按说话人使用的语言选择。普通话可以输出简体或繁体中文，示例音频固定输出简体中文。
+2. **导入或录音。** 支持 MP3、WAV、M4A、MP4、MOV 等常见格式，也可以点击「录音」，允许麦克风访问后开始录制。
+3. **校对时间轴。** 点击每条字幕左侧的播放键，从对应位置回听。可直接修改文字、增删字幕，或按 `00:01:23.450` 的格式调整起止时间。播放视频时可预览同步字幕。
+4. **复制或导出。** 剪辑软件通常用 SRT，网页播放器用 VTT，只需要文字可选 TXT 或点击「复制文本」。导出文件采用 UTF-8 编码。
 
-## 模型与实现
+![示例音频的实际转写结果，左侧可回放并调整起止时间，右侧可编辑字幕](docs/images/editor.png)
 
-打开网页、切换语言和查看历史记录时均不下载模型。开始转写并成功解码后，浏览器按需直接请求 [HF 镜像](https://hf-mirror.com/TelegramMessenger/TinyASR)。若网络、跨域策略或文件校验导致镜像不可用，浏览器会尝试 [Hugging Face 官方仓库](https://huggingface.co/TelegramMessenger/TinyASR) 的同一版本。两者均不可用时可在页面重试，无需重新选择文件。音视频和字幕不会发送给模型下载站点。
+> **离开编辑器前，请先下载需要保留的录音。** 当前浏览器最多保留最近 20 条转写记录，包含文件名、语言、时长和字幕等信息。重新打开历史记录可以继续编辑和导出，但无法回放原始音视频。
 
-首次使用需要联网获取约 1.94 MB 的 Silero VAD 和一个语言包。简繁中文共用约 37.25 MB，粤语约 39.73 MB，英语、俄语和乌克兰语共用约 33.40 MB。下载后校验 SHA-256，保存在当前浏览器的 Cache Storage 中。缓存命中后无需再联网获取模型，但网页与推理引擎仍须可访问。清除网站数据、浏览器回收空间或禁用存储时会重新下载。模型版本与授权信息见 [来源文件](web/vendor/credits.txt)。
+## 模型下载与缓存
 
-- web/worker.js 调用官方 WebAssembly 文件识别接口，输入为 16 kHz 单声道浮点音频。优先在安静间隔分段，逐词时间转换为原始音轨的绝对时间。
-- web/subtitles.mjs 处理分词、字幕断行、时间和导出。
-- web/app.js 处理文件和录音、编辑器、回放与历史记录。
+打开首页、切换语言和查看历史记录都不会触发模型下载。开始转写并成功解码音轨后，浏览器只获取缺少的文件。所有语言共用约 1.94 MB 的 Silero VAD 语音检测模型。
 
-运行 `node --test tests/*.test.mjs` 检查分段与字幕格式。启动网站后也可以在已经安装 Playwright 和 Chromium 的 Conda 环境中运行 `python tests/browser.py` 进行真实模型的端到端测试。
+| 识别语言 | 语言包 | 压缩大小 |
+| --- | --- | ---: |
+| 普通话（简体、繁体） | `zh.tzf.gz` | 37.25 MB |
+| 粤语 | `yue.tzf.gz` | 39.73 MB |
+| 英语、俄语、乌克兰语 | `en-ru-uk.tzf.gz` | 33.40 MB |
+
+浏览器优先从 [HF Mirror](https://hf-mirror.com/TelegramMessenger/TinyASR) 下载。若网络、跨域限制或文件校验导致下载失败，会自动尝试 [Hugging Face 官方仓库](https://huggingface.co/TelegramMessenger/TinyASR) 的同一版本。**Docker 镜像不包含模型，Nginx 也不转发模型下载流量。**
+
+下载完成后，浏览器校验文件大小和 SHA-256，再将模型写入 Cache Storage。缓存有效时，简体切换到繁体无需重新下载。清除网站数据、切换浏览器或更换访问地址后，可能需要重新下载。
+
+## 部署与维护
+
+默认仅允许本机访问。部署到其他服务器时，可通过 HTTPS 反向代理到 `127.0.0.1:8765`，也可以直接托管 [web/](web/) 目录。请确保服务器以 JavaScript 类型提供 `.js` 和 `.mjs` 文件，并将 `.wasm` 作为 `application/wasm` 提供。
+
+| 操作 | 命令 |
+| --- | --- |
+| 查看运行状态 | `docker compose ps` |
+| 查看日志 | `docker compose logs -f` |
+| 改用 8766 端口（macOS / Linux） | `SHENGMU_PORT=8766 docker compose up -d --wait` |
+| 更新源码后重新构建 | `docker compose up -d --build --wait` |
+| 停止并移除容器 | `docker compose down` |
+
+## 常见问题
+
+### 能离线使用吗？
+本机服务正在运行、浏览器已缓存所需模型时，可以断开外网转写。首次使用新语言包仍需联网。如果使用远程部署的网站，浏览器还需要能访问网页和推理引擎。
+
+### 模型下载失败怎么办？
+确认浏览器能访问上面的模型仓库，恢复网络后点击「重新下载」，无需重新选择音视频。远程部署请使用 HTTPS，确保浏览器可以校验模型并访问麦克风。
+
+### 为什么有些视频能播放，却无法转写？
+能否读取音轨取决于浏览器对具体音频编码的支持。建议先用新版 Chrome 尝试，或将音轨转为 WAV、MP3。浏览器解码时需要把文件和音轨载入内存，长视频可以先提取音轨或分段处理。
+
+## 开发与测试
+
+[app.js](web/app.js) 负责音视频解码、录音和字幕编辑。[worker.js](web/worker.js) 在后台线程中下载模型并调用 TinyASR WebAssembly 引擎，输入为 16 kHz 单声道音频。[subtitles.mjs](web/subtitles.mjs) 根据识别时间戳、停顿和标点分段，并生成字幕文件。
+
+- 使用 Node.js 运行 `node --test tests/*.test.mjs`，检查字幕分段、时间戳与导出格式。
+- 在默认端口启动网站后，使用已安装 Playwright 和 Chromium 的 Python 环境运行 `python tests/browser.py`。测试使用全新的浏览器配置，联网下载真实模型，验证按需加载、缓存复用、字幕编辑、历史记录和导出。
+
+## 第三方资源
+
+| 资源 | 用途 | 许可证 |
+| --- | --- | --- |
+| [TinyASR](https://github.com/dkaraush/tinyasr) | WebAssembly 推理引擎与语言模型 | [Apache 2.0](web/vendor/LICENSE) |
+| [Silero VAD](https://github.com/snakers4/silero-vad) | 语音活动检测 | [MIT](web/vendor/LICENSE-Silero) |
+| [FunASR](https://github.com/modelscope/FunASR) | 中文示例音频 | [MIT](web/vendor/LICENSE-FunASR) |
+
+具体版本和文件出处见 [第三方资源清单](web/vendor/credits.txt)。
