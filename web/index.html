@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f8fe">
+  <title>声幕 · 语音转字幕</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header><nav>
+  <button class="brand" id="home"><img src="logo.svg" width="36" alt="">声幕</button>
+  <div class="tools">
+    <button id="history" aria-label="历史记录"><i data-icon="history"></i><span>历史记录</span></button>
+    <button id="help" aria-label="使用帮助"><i data-icon="help"></i><span>使用帮助</span></button>
+    <span class="divider"></span>
+    <button id="theme" aria-label="切换深色模式" title="切换深色模式"><i data-icon="moon"></i></button>
+  </div>
+</nav></header>
+<main>
+  <section id="start">
+    <div class="intro">
+      <h1>语音转字幕</h1>
+      <p>导入音频或视频，自动生成可编辑的时间轴字幕</p>
+    </div>
+    <div class="panel">
+      <div id="drop">
+        <div id="choose">
+          <div class="art" aria-hidden="true"><div class="wave"></div><img src="audio.svg" alt=""><div class="wave"></div></div>
+          <h2>拖放音频或视频到这里</h2>
+          <p>支持 MP3、WAV、M4A、MP4、MOV 等格式</p>
+          <div class="actions">
+            <button id="pick" class="primary"><i data-icon="upload"></i>选择文件</button>
+            <button id="record" class="secondary"><i data-icon="mic"></i>录音</button>
+          </div>
+          <input hidden type="file" accept="audio/*,video/*,.m4a,.mov,.ogg,.flac,.webm,.wav,.mp3,.mp4" id="file">
+        </div>
+        <div hidden id="activity" aria-live="polite">
+          <div id="indicator"><i data-icon="wave"></i></div>
+          <h2 id="status"></h2>
+          <p id="detail"></p>
+          <progress id="progress" max="100"></progress>
+          <div class="actions">
+            <button id="cancel" class="secondary">取消</button>
+            <button id="retry" class="primary" hidden>重新下载</button>
+            <button id="stop" class="primary" hidden>结束并转写</button>
+          </div>
+        </div>
+      </div>
+      <div class="settings">
+        <label for="lang"><i data-icon="language"></i><span>识别语言</span></label>
+        <div class="select"><select id="lang" aria-label="识别语言">
+          <option value="zh-Hans">中文（简体）</option>
+          <option value="zh-Hant">中文（繁体）</option>
+          <option value="yue">粤语</option>
+          <option value="en">英语</option>
+          <option value="ru">俄语</option>
+          <option value="uk">乌克兰语</option>
+        </select><i data-icon="chevron"></i></div>
+        <button id="example"><i data-icon="playCircle"></i>试用示例音频</button>
+      </div>
+    </div>
+    <div class="features">
+      <div><b><i data-icon="shield"></i></b><div><h3>本地处理</h3><p>文件不上传，保护隐私</p></div></div>
+      <div><b><i data-icon="bolt"></i></b><div><h3>轻量识别</h3><p>由 Telegram TinyASR 驱动</p></div></div>
+      <div><b><i data-icon="captions"></i></b><div><h3>多格式导出</h3><p>支持 SRT、VTT 和 TXT</p></div></div>
+    </div>
+  </section>
+  <section id="editor" hidden>
+    <button id="back"><i data-icon="back"></i>新建转写</button>
+    <div class="panel">
+      <div class="toolbar">
+        <div class="filename"><h2 id="name"></h2><p id="info"></p></div>
+        <button class="secondary" id="copy"><i data-icon="copy"></i>复制文本</button>
+        <button class="primary" id="export"><i data-icon="download"></i>导出字幕</button>
+      </div>
+      <video id="player" playsinline controls></video>
+      <p id="missing" hidden>历史记录仅保留字幕，原始音视频未保存。</p>
+      <div class="list-head"><h3>字幕内容</h3><span id="saved" role="status"></span></div>
+      <div id="rows"></div>
+      <button id="add"><i data-icon="plus"></i>添加字幕</button>
+    </div>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modal-head"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div id="body"></div>
+</dialog>
+<template id="guide">
+  <h3>如何生成字幕？</h3>
+  <p>先选录音中使用的语言，再拖入文件或点击录音。识别完成后，可点击播放按钮跳到对应片段，直接修改文字和起止时间。</p>
+  <h3>什么时候下载模型？</h3>
+  <p>打开网页和切换语言不会下载模型。首次转写时，浏览器从 <a href="https://hf-mirror.com/TelegramMessenger/TinyASR" target="_blank" rel="noopener noreferrer">HF 镜像</a> 下载约 2 MB 的语音检测模型和所选语言包（约 33–40 MB）。镜像不可用时自动尝试 Hugging Face。缓存可用时，之后的转写直接使用已下载的模型。</p>
+  <h3>可以导出哪些格式？</h3>
+  <p>SRT 适合剪辑软件，VTT 适合网页播放器。只需要文字时选 TXT。时间格式为 时:分:秒.毫秒。</p>
+  <h3>为什么文件无法识别？</h3>
+  <p>格式取决于浏览器的音频解码能力。请确认文件含有音轨，尝试用最新版 Chrome 打开，或将音轨转换为 WAV 或 MP3。长视频建议先提取音频。</p>
+  <h3>文件和字幕存在哪里？</h3>
+  <p>识别由本机的 <a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener noreferrer">Telegram TinyASR</a> 完成。最近 20 条字幕保存在当前浏览器，可在历史记录中删除。刷新或离开编辑器会释放媒体文件，录音请在离开前下载。</p>
+  <p><a href="vendor/credits.txt" target="_blank" rel="noopener">模型与示例音频来源</a></p>
+</template>
+<div id="toast" hidden role="alert"></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.research/
+web/vendor/*.gz
+web/vendor/*.tzf
+web/vendor/*.onnx

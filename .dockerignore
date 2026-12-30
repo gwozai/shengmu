@@ -1,0 +1,8 @@
+*
+!web/
+!web/**
+!nginx.conf
+web/vendor/*.gz
+web/vendor/*.tzf
+web/vendor/*.onnx
+**/.DS_Store

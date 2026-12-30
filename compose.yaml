@@ -1,0 +1,7 @@
+name: shengmu
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${SHENGMU_PORT:-8765}:8080"
+    restart: unless-stopped
