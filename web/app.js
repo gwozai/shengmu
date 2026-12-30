@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { languages } from './languages.mjs';
 import { stamp, parseStamp, segment, serialize } from './subtitles.mjs';
 
 const $ = id => document.getElementById(id);
@@ -65,7 +66,17 @@ $('theme').onclick = () => {
   theme(dark);
   store('dark',dark);
 };
-$('lang').value = load('lang','zh-Hans');
+let section;
+for (const [id, {group,label}] of languages) {
+  if (section?.label !== group) {
+    section = node('optgroup');
+    section.label = group;
+    $('lang').append(section);
+  }
+  section.append(new Option(label, id));
+}
+const savedLang = load('lang','zh-Hans');
+$('lang').value = savedLang === 'auto' || languages.has(savedLang) ? savedLang : 'zh-Hans';
 $('lang').onchange = () => store('lang',$('lang').value);
 
 function activity(title, detail = '', recording = false) {
@@ -89,6 +100,7 @@ function finish() {
   clearInterval(task?.timer);
   $('retry').hidden = true;
   $('retry').onclick = null;
+  $('retry').textContent = '重新下载';
   $('choose').hidden = false;
   $('activity').hidden = true;
   $('drop').classList.remove('busy');
@@ -120,11 +132,32 @@ async function transcribe(file, lang = $('lang').value, recording = false) {
   const duration = Math.round(pcm.length / 16);
   activity('正在加载 TinyASR…',file.name);
   try {
-    const worker = task.worker = new Worker('./worker.js');
+    const worker = task.worker = new Worker('./worker.js', {type:'module'});
+    let detected = '';
     worker.onerror = () => fail(task,'无法启动识别引擎，请使用本地网址打开并刷新重试。');
     worker.onmessage = ({data}) => {
       if (job !== task) return;
       if (data.error) return fail(task,data.error);
+      if (data.detecting) return activity('正在检测语言…',file.name);
+      if (data.detected) {
+        detected = languages.get(data.detected).label;
+        return activity('检测到' + detected, file.name);
+      }
+      if (data.uncertain) {
+        worker.terminate();
+        $('status').textContent = '未能确定录音语言';
+        $('detail').textContent = '请在下方选择语言，再用原文件转写。';
+        $('progress').hidden = true;
+        $('lang').disabled = false;
+        $('retry').hidden = false;
+        $('retry').textContent = '开始转写';
+        $('retry').onclick = () => {
+          if ($('lang').value === 'auto') return notify('请先手动选择一种语言。');
+          finish();
+          transcribe(file, $('lang').value, recording);
+        };
+        return;
+      }
       if (data.downloadError) {
         worker.terminate();
         $('status').textContent = '模型加载失败';
@@ -140,10 +173,11 @@ async function transcribe(file, lang = $('lang').value, recording = false) {
       if (data.download) {
         const {name, host, loaded, total} = data.download;
         const mb = bytes => (bytes / 1000000).toFixed(1);
-        const label = name.endsWith('.onnx.gz') ? '语音检测模型' : 'TinyASR 语言包';
+        const label = name === 'tinylid.bin.gz' ? '语言检测模型' :
+          name.endsWith('.onnx.gz') ? '语音检测模型' : 'TinyASR 语言包';
         const percent = Math.floor(loaded * 100 / total);
         $('status').textContent = '正在下载' + label + ' ' + percent + '%';
-        $('detail').textContent = host + ' · ' + mb(loaded) + ' / ' + mb(total) + ' MB';
+        $('detail').textContent = (detected ? detected + ' · ' : '') + host + ' · ' + mb(loaded) + ' / ' + mb(total) + ' MB';
         $('progress').value = percent;
         return;
       }
@@ -152,7 +186,7 @@ async function transcribe(file, lang = $('lang').value, recording = false) {
         const cues = segment(data.words, duration);
         if (!cues.length) return fail(task,'没有识别到语音。请检查识别语言，或尝试人声更清晰的文件。');
         finish();
-        openEditor({id:Date.now(),name:file.name,lang,duration,cues},file,recording);
+        openEditor({id:Date.now(),name:file.name,lang:data.lang,duration,cues},file,recording);
         save();
         return;
       }
@@ -361,6 +395,7 @@ function render() {
       times.append(field);
     }
     const text = node('textarea');
+    text.dir = 'auto';
     text.value = cue.text;
     text.rows = 2;
     text.setAttribute('aria-label','第 ' + (i+1) + ' 条字幕');

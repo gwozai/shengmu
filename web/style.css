@@ -60,11 +60,12 @@ h2{font-size:21px;font-weight:600;line-height:1.5}
 #record{min-width:114px}
 .settings{gap:14px;padding:20px 6px 0;color:var(--text);font-size:14px}
 .settings label{gap:9px;font-weight:500}
-.select{position:relative}
+.select{position:relative;min-width:0}
+#lang{max-width:100%;width:226px;text-overflow:ellipsis}
 select{appearance:none;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:0 34px 0 14px;height:37px;color:var(--ink);font-weight:500}
 .select svg{position:absolute;right:11px;top:calc(50% - 8px);width:16px;height:16px;pointer-events:none}
 #example,#add,.link{color:var(--accent)}
-#example{margin-left:auto;min-height:36px}
+#example{margin-left:auto;min-height:36px;flex-shrink:0}
 #example:hover{text-decoration:underline;text-underline-offset:4px}
 .features{justify-content:space-around;margin:36px 0 0}
 .features>div{gap:14px}

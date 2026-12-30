@@ -1,6 +1,6 @@
 # QuickASR · 语音转字幕
 
-**[在线使用 QuickASR](https://gwozai.github.io/shengmu/)** · 无需安装，打开后可点击「试用示例音频」。
+**[在线使用 QuickASR](https://gwozai.github.io/shengmu/)** · [可用语言列表](docs/languages.md) · [GitHub Pages 部署指南](docs/github-pages.md)
 
 把音频或视频拖进浏览器，QuickASR 会用 [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) 生成带时间轴的字幕。你可以逐句回放、修改文字和时间，再导出 **SRT、VTT 或 TXT**。
 
@@ -37,7 +37,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 
 ## 从录音到字幕
 
-1. **选择语言。** 按说话人使用的语言选择。普通话可以输出简体或繁体中文，示例音频固定输出简体中文。
+1. **选择语言。** 可以选择「自动检测语言」，或从 [37 个语言包](docs/languages.md) 中手动指定语言、方言和书写形式。每次转写使用一种语言。默认输出简体中文，示例音频固定使用简体中文。
 2. **导入或录音。** 支持 MP3、WAV、M4A、MP4、MOV 等常见格式，也可以点击「录音」，允许麦克风访问后开始录制。
 3. **校对时间轴。** 点击每条字幕左侧的播放键，从对应位置回听。可直接修改文字、增删字幕，或按 `00:01:23.450` 的格式调整起止时间。播放视频时可预览同步字幕。
 4. **复制或导出。** 剪辑软件通常用 SRT，网页播放器用 VTT，只需要文字可选 TXT 或点击「复制文本」。导出文件采用 UTF-8 编码。
@@ -48,7 +48,9 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 
 ## 模型下载与缓存
 
-打开首页、切换语言和查看历史记录都不会触发模型下载。开始转写并成功解码音轨后，浏览器只获取缺少的文件。所有语言共用约 1.94 MB 的 Silero VAD 语音检测模型。
+打开首页、切换语言和查看历史记录都不会触发模型下载。开始转写并成功解码音轨后，浏览器只获取缺少的文件。所有语言共用约 1.94 MB 的 Silero VAD 语音检测模型。自动检测模式额外使用约 3.88 MB 的 TinyLID。如果无法确定语言，可以保留原文件并手动选择。
+
+以下是常用语言包，完整的 95 个手动选项和下载大小见 [可用语言列表](docs/languages.md)。
 
 | 识别语言 | 语言包 | 压缩大小 |
 | --- | --- | ---: |
@@ -62,9 +64,11 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 
 ## 部署与维护
 
+**[GitHub Pages 部署指南](docs/github-pages.md)** 包含从 Fork、启用 Actions、首次发布到验证网址和排查错误的完整步骤。
+
 线上版使用 [GitHub Pages](https://gwozai.github.io/shengmu/)。当 `main` 分支的 `web/` 目录或 [发布工作流](.github/workflows/pages.yml) 更新时，GitHub Actions 先运行字幕测试，再发布 `web/` 的内容。也可以在 [Actions](https://github.com/gwozai/shengmu/actions/workflows/pages.yml) 中手动发布。在线版和本机版的模型缓存、字幕历史各自独立。
 
-默认仅允许本机访问。部署到其他服务器时，可通过 HTTPS 反向代理到 `127.0.0.1:8765`，也可以直接托管 [web/](web/) 目录。请确保服务器以 JavaScript 类型提供 `.js` 和 `.mjs` 文件，并将 `.wasm` 作为 `application/wasm` 提供。
+Docker 版默认仅允许本机访问。部署到其他服务器时，可通过 HTTPS 反向代理到 `127.0.0.1:8765`，也可以直接托管 [web/](web/) 目录。请确保服务器以 JavaScript 类型提供 `.js` 和 `.mjs` 文件，并将 `.wasm` 作为 `application/wasm` 提供。
 
 | 操作 | 命令 |
 | --- | --- |

@@ -30,7 +30,13 @@ def check(browser, base_url):
     page.goto(base_url)
     assert page.title() == "QuickASR · 语音转字幕"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.select_option("#lang", "en")
+    assert page.locator("#lang option").count() == 96
+    page.click("#help")
+    assert "模型与示例音频来源" not in page.inner_text("#body")
+    page.click("#close")
+    for language in ("en", "ar-EG", "ja-Hira", "bn-multi", "uz-Latin-Russian", "auto"):
+        page.select_option("#lang", language)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.select_option("#lang", "zh-Hans")
     assert not downloads, downloads
     page.click("#example")
@@ -70,9 +76,16 @@ def check(browser, base_url):
     page.wait_for_selector("textarea")
     assert "語音識別模型" in page.input_value("textarea")
     assert not downloads, downloads
+    page.click("#back")
+    page.select_option("#lang", "auto")
+    page.set_input_files("#file", Path(__file__).resolve().parents[1] / "web/example.wav")
+    page.wait_for_selector("textarea", timeout=120000)
+    assert "中文（简体）" in page.inner_text("#info")
+    assert "语音识别模型" in page.input_value("textarea")
+    assert {name for _, name in downloads} == {"tinylid.bin.gz"}, downloads
     assert not errors, errors
     assert not unexpected, unexpected
-    print("TinyASR、字幕编辑、导出和本地历史记录验证通过。")
+    print("语言列表、自动检测、TinyASR、字幕编辑、导出和本地历史记录验证通过。")
 
 
 if __name__ == "__main__":

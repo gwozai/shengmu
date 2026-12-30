@@ -1,20 +1,11 @@
 // TinyASR's file API accepts mono float PCM at 16 kHz. One worker owns one
 // recognition job, so cancellation also releases the WebAssembly heap.
-const packs = {
-  'zh-Hans': 'zh', 'zh-Hant': 'zh', yue: 'yue',
-  en: 'en-ru-uk', ru: 'en-ru-uk', uk: 'en-ru-uk'
-};
+import { languages, detectedOption } from './languages.mjs';
+import { models, revision } from './models.mjs';
 
 // The runtime is a local static asset. Model files only come from the
 // user's browser cache or directly from the remote repository.
-const revision = '0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239';
 const sources = ['https://hf-mirror.com', 'https://huggingface.co'];
-const models = {
-  'silero_vad.onnx.gz': [1936861, '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13'],
-  'zh.tzf.gz': [37248428, '533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59'],
-  'yue.tzf.gz': [39728127, '8e7cce5aed5c546930259bb7f0eb5073b72194c2a403775b5b30e00c32fec29e'],
-  'en-ru-uk.tzf.gz': [33400935, '5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53']
-};
 class DownloadError extends Error {}
 
 async function validBytes(data, name) {
@@ -122,14 +113,47 @@ function* regions(pcm) {
   yield [start, pcm.length];
 }
 
+// TinyLID analyzes up to 30 seconds of speech, ignoring silence via Silero.
+// Scan successive windows so an extended silent intro does not hide speech.
+async function detectLanguage(api, vadPtr, vadSize, pcm) {
+  const data = await unpack('tinylid.bin.gz');
+  postMessage({detecting:true});
+  const bytes = api.tinylid_alloc(data.length);
+  new Uint8Array(api.memory.buffer, bytes, data.length).set(data);
+  const lid = api.tinylid_load(bytes, data.length);
+  api.tinylid_dealloc(bytes, data.length);
+  if (!lid) throw Error('Cannot load TinyLID');
+  const windowSize = Math.min(pcm.length, 60 * 16000);
+  const input = api.tinylid_alloc(windowSize * 4);
+  const output = api.tinylid_alloc(32);
+  const probability = api.tinylid_alloc(4);
+  try {
+    if (api.tinylid_set_vad(lid, vadPtr, vadSize)) throw Error('Cannot initialize VAD');
+    for (let i = 0; i < pcm.length; i += windowSize) {
+      const sample = pcm.subarray(i, i + windowSize);
+      new Float32Array(api.memory.buffer, input, sample.length).set(sample);
+      const rc = api.tinylid_detect(lid, input, sample.length, 0, output, 32, probability);
+      if (rc < 0) throw Error('TinyLID failed');
+      if (!rc) continue;
+      const result = new Uint8Array(api.memory.buffer, output, 32);
+      const id = detectedOption(new TextDecoder().decode(result.subarray(0, result.indexOf(0))));
+      if (id && new Float32Array(api.memory.buffer, probability, 1)[0] >= 0.4) return id;
+    }
+    return null;
+  } finally {
+    api.tinylid_dealloc(input, windowSize * 4);
+    api.tinylid_dealloc(output, 32);
+    api.tinylid_dealloc(probability, 4);
+    api.tinylid_free(lid);
+  }
+}
+
 async function recognize(pcm, lang) {
   if (!crypto.subtle) throw new DownloadError('请通过 HTTPS 或本机地址打开网站，以便校验模型。');
   const runtime = await fetch('./vendor/tinyasr.wasm');
   if (!runtime.ok) throw Error('Missing TinyASR runtime');
   const binary = await runtime.arrayBuffer();
   const vad = await unpack('silero_vad.onnx.gz');
-  const weights = await unpack(packs[lang] + '.tzf.gz');
-  postMessage({initializing: true});
   const {instance} = await WebAssembly.instantiate(binary, {env: {now: () => performance.now() / 1000}});
   const api = instance.exports;
   const bytes = () => new Uint8Array(api.memory.buffer);
@@ -143,13 +167,22 @@ async function recognize(pcm, lang) {
     bytes().set(data, ptr);
     return ptr;
   }
+  const v = copy(vad);
+  if (lang === 'auto') {
+    lang = await detectLanguage(api, v, vad.length, pcm);
+    if (!lang) return postMessage({uncertain:true});
+    postMessage({detected:lang});
+  }
+  const option = languages.get(lang);
+  const weights = await unpack(option.file);
+  postMessage({initializing: true});
   const error = api.tinyasr_alloc(512);
-  const w = copy(weights), v = copy(vad);
+  const w = copy(weights);
   const model = api.tinyasr_load(w, weights.length, v, vad.length, error, 512);
   if (!model) throw Error(read(error));
   api.tinyasr_dealloc(w, weights.length);
   api.tinyasr_dealloc(v, vad.length);
-  const code = copy(new TextEncoder().encode(lang + '\0'));
+  const code = copy(new TextEncoder().encode(option.code + '\0'));
   const words = [];
   postMessage({fraction: 0});
   const stride = 80000;
@@ -179,7 +212,7 @@ async function recognize(pcm, lang) {
     drain();
     api.tinyasr_file_free(file);
   }
-  postMessage({words});
+  postMessage({words, lang});
 }
 self.onmessage = ({data}) => recognize(data.pcm, data.lang).catch(e => {
   console.error(e);

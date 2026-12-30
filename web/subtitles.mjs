@@ -59,9 +59,9 @@ export function segment(words, duration) {
     const part = word.text.trim();
     if (!part) continue;
     const width = [...part].reduce((n,c) => n + (c.charCodeAt(0) > 255 ? 2 : 1), 0);
-    if (text && t > start && (/[。？！!?.…]$/.test(text) || t - end >= 650 ||
+    if (text && t > start && (/[。？！!?.…؟۔।॥။៕።]$/.test(text) || t - end >= 650 ||
         size + width > 42 || t - start >= 6200 ||
-        (size >= 19 && /[，,、；;：:]$/.test(text)))) flush(t);
+        (size >= 19 && /[，,、؛،；;：:]$/.test(text)))) flush(t);
     if (!text) start = t;
     if (text && !word.join) { text += ' '; size++; }
     text += part;
