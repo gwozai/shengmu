@@ -1,10 +1,10 @@
-# 声幕 · 语音转字幕
+# QuickASR · 语音转字幕
 
-把音频或视频拖进浏览器，声幕会用 [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) 生成带时间轴的字幕。你可以逐句回放、修改文字和时间，再导出 **SRT、VTT 或 TXT**。
+把音频或视频拖进浏览器，QuickASR 会用 [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) 生成带时间轴的字幕。你可以逐句回放、修改文字和时间，再导出 **SRT、VTT 或 TXT**。
 
 **音视频留在本机。** 识别在浏览器中完成，无需 API 密钥。打开网页时不下载模型，首次转写时才由浏览器直连模型仓库。自托管服务器只提供网页、推理引擎和示例音频。
 
-![声幕首页，可以拖入文件、录音或试用示例音频](docs/images/home.png)
+![QuickASR 首页，可以拖入文件、录音或试用示例音频](docs/images/home.png)
 
 ## 快速启动
 
@@ -21,7 +21,7 @@ docker compose up -d --build --wait
 <details>
 <summary>macOS 双击启动或使用 Python</summary>
 
-**macOS** 可以双击 [启动声幕.command](启动声幕.command)。脚本会先检查网站是否已经运行，再尝试使用 Docker Compose。Docker 不可用时，脚本会使用本机的 Python 3。
+**macOS** 可以双击 [启动QuickASR.command](启动QuickASR.command)。脚本会先检查网站是否已经运行，再尝试使用 Docker Compose。Docker 不可用时，脚本会使用本机的 Python 3。
 
 **使用 Python 3** 时，在项目根目录运行以下命令。已激活 Conda 环境时也可以将 `python3` 换成 `python`。
 
