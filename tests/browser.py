@@ -1,10 +1,12 @@
-"""Start the local site before running this check. Uses a fresh browser profile."""
+"""Run against the local site or pass the deployed site's URL as an argument."""
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 
-def check(browser):
+def check(browser, base_url):
+    origin = urlparse(base_url).netloc
     page = browser.new_page(viewport={"width": 390, "height": 844})
     errors, unexpected, downloads = [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -15,7 +17,7 @@ def check(browser):
             return
         if request.method != "GET":
             unexpected.append((request.method, url.hostname))
-        if url.hostname == "127.0.0.1":
+        if url.netloc == origin:
             if url.path.endswith((".gz", ".tzf", ".onnx")):
                 unexpected.append(url.path)
         elif not request.redirected_from:
@@ -25,7 +27,8 @@ def check(browser):
             downloads.append((url.hostname, url.path.split("/")[-1]))
 
     page.context.on("request", verify_request)
-    page.goto("http://127.0.0.1:8765/")
+    page.goto(base_url)
+    assert page.title() == "QuickASR · 语音转字幕"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.select_option("#lang", "en")
     page.select_option("#lang", "zh-Hans")
@@ -75,5 +78,5 @@ def check(browser):
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        check(browser)
+        check(browser, sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765/")
         browser.close()

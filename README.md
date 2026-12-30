@@ -1,12 +1,14 @@
 # QuickASR · 语音转字幕
 
+**[在线使用 QuickASR](https://gwozai.github.io/shengmu/)** · 无需安装，打开后可点击「试用示例音频」。
+
 把音频或视频拖进浏览器，QuickASR 会用 [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) 生成带时间轴的字幕。你可以逐句回放、修改文字和时间，再导出 **SRT、VTT 或 TXT**。
 
 **音视频留在本机。** 识别在浏览器中完成，无需 API 密钥。打开网页时不下载模型，首次转写时才由浏览器直连模型仓库。自托管服务器只提供网页、推理引擎和示例音频。
 
 ![QuickASR 首页，可以拖入文件、录音或试用示例音频](docs/images/home.png)
 
-## 快速启动
+## 在本机启动（可选）
 
 安装 Git 和支持 Compose 的 Docker，运行以下命令。如果已经下载了源码，直接在项目根目录执行最后一行即可。
 
@@ -60,6 +62,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 
 ## 部署与维护
 
+线上版使用 [GitHub Pages](https://gwozai.github.io/shengmu/)。当 `main` 分支的 `web/` 目录或 [发布工作流](.github/workflows/pages.yml) 更新时，GitHub Actions 先运行字幕测试，再发布 `web/` 的内容。也可以在 [Actions](https://github.com/gwozai/shengmu/actions/workflows/pages.yml) 中手动发布。在线版和本机版的模型缓存、字幕历史各自独立。
+
 默认仅允许本机访问。部署到其他服务器时，可通过 HTTPS 反向代理到 `127.0.0.1:8765`，也可以直接托管 [web/](web/) 目录。请确保服务器以 JavaScript 类型提供 `.js` 和 `.mjs` 文件，并将 `.wasm` 作为 `application/wasm` 提供。
 
 | 操作 | 命令 |
@@ -86,7 +90,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 [app.js](web/app.js) 负责音视频解码、录音和字幕编辑。[worker.js](web/worker.js) 在后台线程中下载模型并调用 TinyASR WebAssembly 引擎，输入为 16 kHz 单声道音频。[subtitles.mjs](web/subtitles.mjs) 根据识别时间戳、停顿和标点分段，并生成字幕文件。
 
 - 使用 Node.js 运行 `node --test tests/*.test.mjs`，检查字幕分段、时间戳与导出格式。
-- 在默认端口启动网站后，使用已安装 Playwright 和 Chromium 的 Python 环境运行 `python tests/browser.py`。测试使用全新的浏览器配置，联网下载真实模型，验证按需加载、缓存复用、字幕编辑、历史记录和导出。
+- 在默认端口启动网站后，使用已安装 Playwright 和 Chromium 的 Python 环境运行 `python tests/browser.py`。也可以运行 `python tests/browser.py https://gwozai.github.io/shengmu/` 验证线上版。测试使用全新的浏览器配置，联网下载真实模型，验证按需加载、缓存复用、字幕编辑、历史记录和导出。
 
 ## 第三方资源
 
