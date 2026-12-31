@@ -38,14 +38,20 @@
           <input hidden type="file" accept="audio/*,video/*,.m4a,.mov,.ogg,.flac,.webm,.wav,.mp3,.mp4" id="file">
         </div>
         <div hidden id="activity" aria-live="polite">
-          <div id="indicator"><i data-icon="wave"></i></div>
-          <h2 id="status"></h2>
-          <p id="detail"></p>
+          <div class="activity-head">
+            <div id="indicator"><i data-icon="wave"></i></div>
+            <div class="activity-meta">
+              <h2 id="status"></h2>
+              <p id="detail"></p>
+            </div>
+          </div>
           <progress id="progress" max="100"></progress>
+          <div id="live" hidden role="log" aria-live="polite" aria-label="实时识别结果"></div>
+          <p id="liveLid" hidden></p>
           <div class="actions">
             <button id="cancel" class="secondary">取消</button>
             <button id="retry" class="primary" hidden>重新下载</button>
-            <button id="stop" class="primary" hidden>结束并转写</button>
+            <button id="stop" class="primary" hidden>结束并编辑</button>
           </div>
         </div>
       </div>
