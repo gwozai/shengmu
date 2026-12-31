@@ -1,12 +1,33 @@
 # QuickASR · 语音转字幕
 
-**[在线使用 QuickASR](https://gwozai.github.io/shengmu/)** · [可用语言列表](docs/languages.md) · [GitHub Pages 部署指南](docs/github-pages.md)
+**[在线使用 QuickASR](https://gwozai.github.io/shengmu/)** · **[下载 Chrome 插件 ZIP](https://github.com/gwozai/shengmu/releases/latest/download/QuickASR-Live.zip)** · [插件安装教程](#安装-chrome-插件) · [可用语言列表](docs/languages.md) · [GitHub Pages 部署指南](docs/github-pages.md)
 
 把音频或视频拖进浏览器，QuickASR 会用 [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) 生成带时间轴的字幕。你可以逐句回放、修改文字和时间，再导出 **SRT、VTT 或 TXT**。
 
 **音视频留在本机。** 识别在浏览器中完成，无需 API 密钥。打开网页时不下载模型，首次转写时才由浏览器直连模型仓库。自托管服务器只提供网页、推理引擎和示例音频。
 
 ![QuickASR 首页，可以拖入文件、录音或试用示例音频](docs/images/home.png)
+
+## 边看视频边翻译
+
+**QuickASR Live** 适用于桌面版 Google Chrome 138 及以上版本。TinyASR 识别当前标签页的声音，Chrome 在本机翻译。你可以拖动字幕、切换双语或单语显示，也可以导出 SRT。插件独立运行，无需启动网站或 Docker。
+
+<img src="docs/images/quickasr-live.png" alt="QuickASR Live 控制窗口" width="27%"> <img src="docs/images/quickasr-live-fullscreen.png" alt="测试视频全屏时的中英双语字幕" width="70%">
+
+### 安装 Chrome 插件
+
+1. **[下载 QuickASR-Live.zip](https://github.com/gwozai/shengmu/releases/latest/download/QuickASR-Live.zip)**，解压到长期保留的位置。在 [Releases](https://github.com/gwozai/shengmu/releases) 中请选同名文件，跳过 `Source code` 源码包。
+2. 在 Chrome 地址栏输入 `chrome://extensions/` 并回车，开启右上角的「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择解压后直接包含 `manifest.json` 和 `vendor` 的 **QuickASR-Live** 文件夹。
+4. 点击工具栏的拼图图标，固定 QuickASR Live。安装后请保留该文件夹。
+
+### 开始实时翻译
+
+打开视频页并暂停播放。点击插件图标，选择视频原声和目标语言，点击「开始实时翻译」。看到「请播放视频」后再播放。首次使用会按需下载识别模型和 Chrome 翻译包，若出现「启用翻译」请点击确认。不支持的语言组合会显示原文。
+
+控制窗口可以最小化。需要保留字幕时，先点「停止捕获」，再点「导出 SRT」。关闭窗口会清空字幕。
+
+[更新插件、从源码构建和常见问题](docs/extension.md)
 
 ## 在本机启动（可选）
 

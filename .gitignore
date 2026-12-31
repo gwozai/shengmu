@@ -10,3 +10,4 @@ node_modules/
 web/vendor/*.gz
 web/vendor/*.tzf
 web/vendor/*.onnx
+dist/

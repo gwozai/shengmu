@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>QuickASR Live · 视频实时翻译</title>
+  <link rel="icon" href="icon48.png">
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <img width="32" src="logo.svg" alt="">
+    <strong>QuickASR <span>Live</span></strong>
+    <time id="clock">00:00</time>
+  </header>
+  <main>
+    <div id="tab"><i></i><span id="title">正在连接标签页…</span></div>
+    <div class="languages">
+      <label>视频原声<select id="source"><option value="auto">自动检测</option></select></label>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      <label>翻译为<select id="target"></select></label>
+    </div>
+    <div class="display">
+      <div class="tabs" role="group" aria-label="字幕显示方式">
+        <button data-mode="both">双语</button><button data-mode="original">原文</button><button data-mode="translated">译文</button>
+      </div>
+      <label class="size">字号<select id="size" aria-label="字号"><option>18</option><option selected>24</option><option>30</option><option>36</option></select></label>
+    </div>
+    <button id="start" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.3"><path d="M3 9v6m4.5-10v14M12 2v20m4.5-15v10M21 9v6"/></svg><span>开始实时翻译</span></button>
+    <div id="status" role="status">模型按需下载，音频留在本机</div>
+    <div id="translation" hidden><span id="notice"></span><button id="enable" hidden>启用翻译</button></div>
+    <div class="heading"><h2>实时字幕</h2><button id="save" disabled>导出 SRT</button></div>
+    <div id="captions">
+      <div id="empty">
+        <svg viewBox="0 0 44 36" width="42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="2" y="2" width="40" height="32" rx="8"/><path d="M10 16h6m7 0h11M10 23h13m6 0h5"/></svg>
+        <p>播放视频后，字幕会同步显示在<br>这里和视频页面上</p>
+      </div>
+    </div>
+    <footer>窗口可最小化，关闭即停止。拖动字幕可调整位置。</footer>
+  </main>
+</body>
+</html>
