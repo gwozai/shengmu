@@ -77,11 +77,22 @@ h3{font-size:16px;font-weight:600}
 .features p{margin-top:3px;font-size:13px}
 #indicator{width:66px;height:66px;margin:0 auto 22px;border-radius:20px}
 #indicator svg{width:34px;height:34px}
-#activity{min-width:0}
+#activity{min-width:0;width:100%}
+.activity-meta{min-width:0}
 #progress{display:block;margin:24px auto;width:min(78%,320px);height:7px;accent-color:var(--accent)}
 #detail{max-width:550px}
-#activity.recording #indicator{background:#ef436b20;color:#f34b6c}
-#activity.recording #status{font-variant-numeric:tabular-nums;font-size:32px}
+#activity.recording{text-align:left;padding:0 26px}
+#activity.recording .activity-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+#activity.recording #indicator{width:44px;height:44px;margin:0;border-radius:14px;flex:none;background:#ef436b20;color:#f34b6c;animation:rec-pulse 1.8s ease-in-out infinite}
+#activity.recording #indicator svg{width:22px;height:22px}
+#activity.recording #status{font-variant-numeric:tabular-nums;font-size:24px;line-height:1.2}
+#activity.recording #detail{margin:2px 0 0;padding:0;max-width:none;font-size:13px}
+#live{unicode-bidi:plaintext;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:164px;max-height:38vh;overflow-y:auto;font-size:17px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+#live .live-empty{color:var(--muted);font-size:15px}
+#live .live-tail{color:var(--muted)}
+#liveLid{margin:8px 2px 0;padding:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#activity.recording .actions{margin-top:20px}
+@keyframes rec-pulse{0%,100%{box-shadow:0 0 0 0 #ef436b38}50%{box-shadow:0 0 0 7px #ef436b00}}
 #editor{padding-top:36px}
 #back{margin-bottom:18px}
 #editor .panel{padding:28px}
@@ -125,6 +136,9 @@ dialog::backdrop{background:#1110275c;backdrop-filter:blur(4px)}
   main{padding:0 16px 30px}.intro{padding:38px 0 26px}.intro p{font-size:14px}h1{font-size:34px}
   .panel,#editor .panel{padding:14px;border-radius:20px}
   #drop{min-height:326px;padding:26px 0 34px}
+  #activity.recording{padding:0 12px}
+  #activity.recording #status{font-size:21px}
+  #live{min-height:148px;max-height:42vh;font-size:16px;padding:12px 14px}
   .art{height:116px}.wave{gap:3px;width:36%}.wave span:nth-child(even){display:none}
   h2{font-size:19px}#drop p{font-size:12px;line-height:1.9;padding:0 6px}
   .primary,.secondary{padding:0 18px;min-height:44px;font-size:15px}
@@ -143,4 +157,4 @@ dialog::backdrop{background:#1110275c;backdrop-filter:blur(4px)}
 @media(max-width:370px){
  .settings label{display:none}.intro p{font-size:13px}.features p{font-size:11px}.actions button{padding:0 12px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
