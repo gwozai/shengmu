@@ -1,17 +1,17 @@
-# QuickASR Live · 视频实时翻译
+# 声幕 · 视频实时翻译
 
-在桌面版 Google Chrome 138 或更高版本中观看视频时，QuickASR Live 可以识别当前标签页的声音，在画面上显示原文、译文或双语字幕。默认将英语译成简体中文。无需启动网站、Docker 或配置 API 密钥。
+在桌面版 Google Chrome 138 或更高版本中观看视频时，声幕可以识别当前标签页的声音，在画面上显示原文、译文或双语字幕。默认将英语译成简体中文。无需启动网站、Docker 或配置 API 密钥。
 
 ## 安装
 
-1. [下载 QuickASR-Live.zip](https://github.com/gwozai/shengmu/releases/latest/download/QuickASR-Live.zip) 并解压，把 `QuickASR-Live` 文件夹放到打算长期保留的位置。如果已经有构建好的文件夹，可直接用它。
+1. [下载 Shengmu-Live.zip](https://github.com/gwozai/shengmu/releases/latest/download/Shengmu-Live.zip) 并解压，把 `Shengmu-Live` 文件夹放到打算长期保留的位置。如果已经有构建好的文件夹，可直接用它。
 2. 在 Chrome 地址栏打开 `chrome://extensions/`，开启右上角的「开发者模式」。
-3. 点击「加载已解压的扩展程序」，选择含有 `manifest.json` 和 `vendor` 的 **QuickASR-Live** 文件夹。
-4. 点击工具栏中的拼图图标，将 QuickASR Live 固定到工具栏。
+3. 点击「加载已解压的扩展程序」，选择含有 `manifest.json` 和 `vendor` 的 **Shengmu-Live** 文件夹。
+4. 点击工具栏中的拼图图标，将声幕固定到工具栏。
 
 ## 更新插件
 
-在 [Releases](https://github.com/gwozai/shengmu/releases) 查看版本说明并下载新版 `QuickASR-Live.zip`。先导出要保留的字幕并关闭控制窗口，再把解压后的插件文件复制到原来的安装目录，确保 `manifest.json` 路径没变。打开 `chrome://extensions/`，点击 QuickASR Live 卡片上的重新加载按钮，刷新视频页。
+在 [Releases](https://github.com/gwozai/shengmu/releases) 查看版本说明并下载新版 `Shengmu-Live.zip`。先导出要保留的字幕并关闭控制窗口，再把解压后的插件文件复制到原来的安装目录，确保 `manifest.json` 路径没变。打开 `chrome://extensions/`，点击声幕卡片上的重新加载按钮，刷新视频页。
 
 ## 从源码构建（可选）
 
@@ -21,11 +21,11 @@
 sh scripts/build-extension.sh
 ```
 
-加载生成的 `dist/QuickASR-Live`，不要直接选择源码目录 `extension/`，因为识别引擎和语言表由构建脚本复制。更新源码后重新构建，再到扩展程序页面点击插件卡片上的重新加载按钮。
+加载生成的 `dist/Shengmu-Live`，不要直接选择源码目录 `extension/`，因为识别引擎和语言表由构建脚本复制。更新源码后重新构建，再到扩展程序页面点击插件卡片上的重新加载按钮。
 
 ## 第一次翻译
 
-1. 打开视频页面，先暂停视频，然后点击工具栏中的 QuickASR Live 图标。确认控制窗口显示了正确的页面标题。
+1. 打开视频页面，先暂停视频，然后点击工具栏中的声幕图标。确认控制窗口显示了正确的页面标题。
 2. 已知原声语言时直接选择，想让插件从开头几秒的语音判断时选择「自动检测」。每次捕获使用一种原声语言。
 3. 选择目标语言和「双语」，点击「开始实时翻译」。看到「请播放视频」时开始播放。如出现「启用翻译」，再点击一次以授权 Chrome 准备翻译包。
 4. 控制窗口可以最小化。普通播放时可拖动字幕，双击恢复默认位置。窗口中可随时切换字幕模式和字号。

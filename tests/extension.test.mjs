@@ -21,7 +21,7 @@ test('audio worklet preserves samples across blocks and transfers 80 ms frames',
       port = {postMessage(data,transfer) { frames.push(structuredClone(data,{transfer})); }};
     },
     registerProcessor(name,Type) {
-      assert.equal(name,'quickasr-frames');
+      assert.equal(name,'shengmu-frames');
       processor = new Type();
     }
   });

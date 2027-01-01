@@ -4,7 +4,8 @@ body{margin:0;color:var(--ink);font:14px/1.5 system-ui,"PingFang SC",sans-serif;
 [hidden]{display:none!important}
 header,.languages,.display,.size,.tabs,.heading,#tab,#start,#translation{display:flex;align-items:center}
 header{padding:17px 21px;gap:10px;border-bottom:1px solid var(--border)}
-strong{font-size:20px;letter-spacing:-.7px}
+strong{font-size:20px;letter-spacing:.04em}
+strong span{font-size:14px;font-weight:600;letter-spacing:0;margin-left:3px}
 strong span,button{color:var(--accent)}
 time{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
 main{padding:0 21px 12px;display:flex;flex-direction:column;min-height:calc(100vh - 68px)}

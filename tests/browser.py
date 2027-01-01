@@ -28,7 +28,7 @@ def check(browser, base_url):
 
     page.context.on("request", verify_request)
     page.goto(base_url)
-    assert page.title() == "QuickASR · 语音转字幕"
+    assert page.title() == "声幕 · 语音转字幕"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("#lang option").count() == 96
     page.click("#help")

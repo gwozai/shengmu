@@ -1,4 +1,4 @@
-name: Deploy QuickASR to GitHub Pages
+name: 部署声幕到 GitHub Pages
 
 on:
   push:

@@ -19,4 +19,4 @@ class FrameCollector extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('quickasr-frames', FrameCollector);
+registerProcessor('shengmu-frames', FrameCollector);

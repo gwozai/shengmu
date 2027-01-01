@@ -28,7 +28,7 @@ svg{width:20px;height:20px;flex:none;vertical-align:middle}
 header{background:var(--paper);border-bottom:1px solid var(--line)}
 nav,.tools,.settings,.settings label,.actions,.features,.features>div,.toolbar,.list-head,.modal-head,.entry{display:flex;align-items:center}
 nav{margin:auto;max-width:1440px;padding:0 clamp(24px,5vw,78px);height:76px;justify-content:space-between}
-.brand{font-size:23px;font-weight:700;gap:10px;letter-spacing:-.025em;color:var(--ink)}
+.brand{font-size:23px;font-weight:700;gap:11px;letter-spacing:.04em;color:var(--ink)}
 .tools{gap:30px;font-size:14px}
 .tools button{min-height:38px}
 .tools svg{width:18px;height:18px}

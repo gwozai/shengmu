@@ -1,14 +1,14 @@
 // Runs in the isolated world of the tab selected by the user.
 (() => {
-  if (globalThis.quickAsrListener) return;
-  globalThis.quickAsrListener = true;
+  if (globalThis.shengmuListener) return;
+  globalThis.shengmuListener = true;
   const tracks = new WeakMap();
   let dispose;
   chrome.runtime.onConnect.addListener(port => {
-    if (port.name !== 'quickasr-live' || port.sender.id !== chrome.runtime.id) return;
+    if (port.name !== 'shengmu-live' || port.sender.id !== chrome.runtime.id) return;
     dispose?.();
     const host = document.createElement('div');
-    host.setAttribute('data-quickasr-live', '');
+    host.setAttribute('data-shengmu-live', '');
     host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important';
     const root = host.attachShadow({mode:'closed'});
     const css = document.createElement('style');
@@ -56,7 +56,7 @@
           clearCue();
           if (track) track.mode = 'disabled';
           nativeVideo = full;
-          track = tracks.get(full) || full.addTextTrack('captions', 'QuickASR Live');
+          track = tracks.get(full) || full.addTextTrack('captions', '声幕');
           tracks.set(full,track);
         }
         clearCue();

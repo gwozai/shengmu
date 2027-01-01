@@ -1,13 +1,13 @@
-# 用 GitHub Pages 部署 QuickASR
+# 用 GitHub Pages 部署声幕
 
-只想使用字幕工具，可以直接打开 [QuickASR 在线版](https://gwozai.github.io/shengmu/)。如果希望有一个自己的网址，并能随时修改页面，按下面的步骤部署到自己的 GitHub 账号即可。整个过程都可以在浏览器中完成。
+只想使用字幕工具，可以直接打开 [声幕在线版](https://gwozai.github.io/shengmu/)。如果希望有一个自己的网址，并能随时修改页面，按下面的步骤部署到自己的 GitHub 账号即可。整个过程都可以在浏览器中完成。
 
-QuickASR 使用 GitHub Actions 将 [web/](../web/) 目录发布到 GitHub Pages。无需租用服务器、安装 Docker 或填写 API 密钥。语音识别和字幕编辑在访客的浏览器里完成，模型由浏览器按需直连下载。
+声幕使用 GitHub Actions 将 [web/](../web/) 目录发布到 GitHub Pages。无需租用服务器、安装 Docker 或填写 API 密钥。语音识别和字幕编辑在访客的浏览器里完成，模型由浏览器按需直连下载。
 
 ## 1. 创建自己的仓库
 
 1. 登录 GitHub，打开 [gwozai/shengmu](https://github.com/gwozai/shengmu)，点击右上角的 **Fork**。
-2. 在 **Owner** 中选择自己的账号。仓库名可以保留 `shengmu`，也可以改成 `quickasr`。保留默认分支 `main` 即可。
+2. 在 **Owner** 中选择自己的账号。仓库名可保留 `shengmu`。保留默认分支 `main` 即可。
 3. 点击 **Create fork**。确认页面左上角的仓库所有者已经是你的账号。以下操作都在你自己的仓库内完成。
 
 如果已有一份包含完整源码的仓库，可以跳过这一步。请确认默认分支中同时包含 [发布工作流](../.github/workflows/pages.yml)、[字幕测试](../tests/) 和 [网站文件](../web/)。
@@ -22,12 +22,12 @@ QuickASR 使用 GitHub Actions 将 [web/](../web/) 目录发布到 GitHub Pages�
 
 ## 3. 首次上线
 
-1. 回到 **Actions**，在左侧选择 **Deploy QuickASR to GitHub Pages**。
+1. 回到 **Actions**，在左侧选择 **部署声幕到 GitHub Pages**。
 2. 点击右侧的 **Run workflow**，选择分支 `main`，再点击 **Run workflow** 确认。
 3. 打开新出现的运行记录。先等 `package` 通过字幕测试并打包，再等 `deploy` 发布成功。
 4. 点击 `deploy` 下方显示的网址，或回到 **Settings → Pages** 点击 **Visit site**。
 
-默认项目网址是 `https://用户名.github.io/仓库名/`。例如账号为 `alice`、仓库名为 `quickasr` 时，地址是 `https://alice.github.io/quickasr/`。如果配置了自定义域名，以 Pages 页面显示的网址为准。
+默认项目网址是 `https://用户名.github.io/仓库名/`。例如账号为 `alice`、仓库名为 `shengmu` 时，地址是 `https://alice.github.io/shengmu/`。如果配置了自定义域名，以 Pages 页面显示的网址为准。
 
 原仓库 README 中的在线链接仍指向原站。分享自己的版本时，请复制上一步的部署地址，并按需更新 README 及仓库 **About** 中的 **Website**。
 

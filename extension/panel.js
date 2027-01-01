@@ -187,7 +187,7 @@ function exportSrt() {
   const rows = history.map(row=>({...row,text:Object.values(lines(row)).filter(Boolean).join('\n')}));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([serialize(rows,'srt')],{type:'text/plain;charset=utf-8'}));
-  a.download = 'QuickASR-Live-' + Date.now() + '.srt';
+  a.download = '声幕-' + Date.now() + '.srt';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 }
@@ -210,7 +210,7 @@ async function capture(s) {
   s.input = new AudioContext({sampleRate:16000});
   await Promise.all([s.playback.resume(),s.input.resume(),s.input.audioWorklet.addModule('pcm.js')]);
   if (s.stopping) return;
-  const node = new AudioWorkletNode(s.input,'quickasr-frames',{channelCount:1,channelCountMode:'explicit'});
+  const node = new AudioWorkletNode(s.input,'shengmu-frames',{channelCount:1,channelCountMode:'explicit'});
   node.port.onmessage = ({data:pcm}) => {
     if (s.stopping) return;
     s.worker.postMessage({type:'frame',pcm},[pcm.buffer]);
@@ -290,7 +290,7 @@ async function start() {
   try {
     await chrome.scripting.executeScript({target:{tabId},files:['overlay.js']});
     if (s.stopping) return;
-    s.port = chrome.tabs.connect(tabId,{name:'quickasr-live',frameId:0});
+    s.port = chrome.tabs.connect(tabId,{name:'shengmu-live',frameId:0});
     s.port.onDisconnect.addListener(()=>{if (session === s) stop('页面已离开，请从视频标签页重新打开插件');});
     s.worker = new Worker('stream.js',{type:'module'});
     s.worker.onerror = e=>{if (s === session) stop('识别引擎异常：' + e.message);};

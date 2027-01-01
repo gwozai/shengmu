@@ -288,7 +288,7 @@ function clearCaptions() {
 }
 function preview() {
   if (!sourceURL || !player.classList.contains('video') || !window.VTTCue) return;
-  if (!track) track = player.addTextTrack('captions','QuickASR');
+  if (!track) track = player.addTextTrack('captions','声幕');
   track.mode = 'showing';
   clearCaptions();
   for (const {start,end,text} of current.cues) {
